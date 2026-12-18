@@ -38,7 +38,17 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'parttimejobs.apps.ParttimejobsConfig',
+    'ckeditor',
+    'ckeditor_uploader',
 ]
+
+import cloudinary
+
+cloudinary.config(
+    cloud_name='trewiofb87',
+    api_key='139655295655715',
+    api_secret='jduVINOQaVK_Q7CjBa7EKHGiKAk'
+)
 
 AUTH_USER_MODEL = 'parttimejobs.User'
 
