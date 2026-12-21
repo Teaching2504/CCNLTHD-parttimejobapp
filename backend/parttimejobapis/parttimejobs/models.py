@@ -1,13 +1,14 @@
 from django.contrib.auth.models import AbstractUser
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator, FileExtensionValidator
 from django.db import models
+from cloudinary.models import CloudinaryField
 
 class User(AbstractUser):
     class Role(models.TextChoices):
         ADMIN = 'ADMIN', 'Quản trị viên'
         EMPLOYER = 'EMPLOYER', 'Nhà tuyển dụng'
         APPLICANT = 'APPLICANT', 'Ứng viên'
-    avatar = models.ImageField(upload_to='parttimejobs/users/%Y/%m', null=True, blank=True)
+    avatar = CloudinaryField(null=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.APPLICANT)
 
 class BaseModel(models.Model):
@@ -19,13 +20,20 @@ class BaseModel(models.Model):
         abstract = True
         ordering = ['-id']
 
+class ApplicantCV(BaseModel):
+    applicant = models.ForeignKey(User, on_delete=models.CASCADE, related_name='cvs')
+    title = models.CharField(max_length=150)
+    file = models.FileField(upload_to='parttimejobs/cvs/%Y/%m/', validators=[FileExtensionValidator(['pdf'])])
+    is_default = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.applicant.username} - {self.title}"
+
 class JobCategory(BaseModel):
     name = models.CharField(max_length=100, unique=True)
 
     def __str__(self):
         return self.name
-
-
 
 class Employer(BaseModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='employer')
@@ -40,7 +48,7 @@ class Employer(BaseModel):
 
 class EmployerImage(BaseModel):
     employer = models.ForeignKey(Employer, on_delete=models.CASCADE, related_name='images')
-    image = models.ImageField(upload_to='parttimejobs/employers/%Y/%m/')
+    image = CloudinaryField(null=True)
 
     def __str__(self):
         return f"Ảnh môi trường làm việc - {self.employer.company}"
@@ -68,7 +76,7 @@ class Application(BaseModel):
 
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='applicants')
     applicant = models.ForeignKey(User, on_delete=models.CASCADE, related_name='applications')
-    cv = models.FileField(upload_to='parttimejobs/applications/%Y/%m/', null=True, blank=True)
+    cv = models.ForeignKey(ApplicantCV, on_delete=models.SET_NULL, null=True, blank=True, related_name='applications')
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     class Meta:
         unique_together = ('job','applicant')
@@ -85,6 +93,29 @@ class Follow(BaseModel):
 
     def __str__(self):
         return f"{self.applicant.username} follow {self.employer.company}"
+
+class Notification(BaseModel):
+    class Type(models.TextChoices):
+        APPLICATION = 'APPLICATION', 'Thông báo ứng tuyển'
+        APPLICATION_STATUS = 'APPLICATION_STATUS', 'Cập nhật trạng thái ứng tuyển'
+        REVIEW = 'REVIEW', 'Đánh giá'
+        FOLLOW = 'FOLLOW', 'Theo dõi'
+        SYSTEM = 'SYSTEM', 'Thông báo hệ thống'
+
+    class EmailStatus(models.TextChoices):
+        PENDING = 'PENDING', 'Chờ gửi'
+        SENT = 'SENT', 'Đã gửi'
+        FAILED = 'FAILED', 'Gửi thất bại'
+
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
+    notification_type = models.CharField(max_length=30, choices=Type.choices, default=Type.SYSTEM)
+    subject = models.CharField(max_length=255)
+    message = models.TextField()
+    email_status = models.CharField(max_length=10, choices=EmailStatus.choices, default=EmailStatus.PENDING)
+    error_message = models.TextField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.subject} - {self.recipient.email}"
 
 class Review(BaseModel):
     application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name='reviews')

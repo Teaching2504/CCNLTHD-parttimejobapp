@@ -15,6 +15,7 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+MEDIA_ROOT = '%s/parttimejobs/static/' % BASE_DIR
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -45,10 +46,12 @@ INSTALLED_APPS = [
 import cloudinary
 
 cloudinary.config(
-    cloud_name='trewiofb87',
+    cloud_name='dapckqqhj',
     api_key='139655295655715',
     api_secret='jduVINOQaVK_Q7CjBa7EKHGiKAk'
 )
+
+CKEDITOR_UPLOAD_PATH = "ckeditors/lessons/"
 
 AUTH_USER_MODEL = 'parttimejobs.User'
 
@@ -91,7 +94,7 @@ DATABASES = {
         'NAME': 'parttimejobdb',
         'USER': 'root',
         'PASSWORD': 'root',
-        'HOST': '' # mặc định localhost
+        'HOST': ''
     }
 }
 
