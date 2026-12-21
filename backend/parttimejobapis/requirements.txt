@@ -1,6 +1,12 @@
 asgiref==3.14.0
-Django==6.1.4
+certifi==2026.11.20
+cloudinary==1.48.0
+Django==5.1.15
+django-ckeditor==6.7.4
+django-js-asset==5.0.0
 pillow==13.0.0
 PyMySQL==1.2.4
+six==1.17.0
 sqlparse==0.6.1
 tzdata==2026.6
+urllib3==2.8.1
